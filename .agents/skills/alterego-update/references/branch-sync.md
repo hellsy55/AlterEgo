@@ -8,7 +8,7 @@ Complete or reuse [maintenance preflight](../../../references/maintenance-runtim
 
 Check the current branch and working tree once through `<PYTHON> scripts/prepare_update.py`, using the retained context. For verified Cloud `work`, load the [checkout adapter](../../../references/cloud-environment.md#checkout-preparation) and use its update invocation instead. Read [initial setup](initial-setup.md) only for missing branches/remotes/tooling. Do not rerun preflight.
 
-The helper stops on a dirty index/worktree before any fetch or branch change, verifies the remotes, adds the canonical `upstream` if absent, then performs exactly one fetch per remote with explicit destination refspecs:
+The helper stops on a dirty index/worktree before any fetch or branch change. On `new-features`, it verifies the remotes, adds the canonical `upstream` if absent, then performs exactly one fetch per remote with explicit destination refspecs:
 
 ```text
 git fetch --quiet --no-tags upstream +refs/heads/main:refs/remotes/upstream/main
