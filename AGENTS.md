@@ -39,6 +39,37 @@ Keep routine work in the primary agent without subagents: Git status, clean sync
 
 After every task, proactively report its verified result in Portuguese. If a choice or failure remains, say the overall task is pending. For update-related work, summarize the upstream result on each branch, any conflict and its resolution, and whether installation ran and succeeded. Include library status and action only when a library trigger occurred.
 
+## Commit ZIP summary
+
+Apply this contract to every eligible commit ZIP produced locally or in Cloud,
+including Upstream Testing and PR Sandbox Testing when their existing rules
+allow commit delivery. Keep all existing eligibility, cumulative scope, branch,
+naming, exclusion, deletion, schema, and protection rules. Installer-only ZIPs
+omit `commit_summary`.
+
+Before packaging, freeze one cumulative English commit summary for the full net
+batch against its original base, with branch-specific text when needed. Use a
+nonempty single line with no leading or trailing whitespace or control, format,
+surrogate, or line/paragraph separator characters. Store exactly that text as
+the top-level `commit_summary` string in the UTF-8 JSON EOCD comment and reuse
+the same string verbatim in the response. Add no archive entry for it.
+
+With `BuildProtectedAddonZip.py`, pass the frozen text through
+`--commit-summary`. When composing the manifest in Cloud, set the same field
+before serializing the protected manifest. Measure the full serialized comment in
+UTF-8 bytes before writing. If it exceeds 65,535 bytes, withhold the artifact
+and reconcile the batch within the existing delivery rules. Keep all required
+protections and the full summary for the delivered scope.
+
+Reopen the final ZIP and require exact string equality between the decoded
+`commit_summary` and the text to be shown. Complete the existing archive
+verification, then compute the final size, SHA-256, and any delivery receipt
+from those bytes before publishing. If the user edits the summary, regenerate
+the corresponding commit ZIP with the revised text and the same batch, branch,
+base, name, payload, deletions, and protection metadata. Recheck equality and
+archive integrity, recalculate the final hashes and receipts, and deliver the
+corrected ZIP with the revised summary and fresh verification evidence.
+
 ## Token Savings Reporting
 
 - At the start of each Codex Cloud session, verify RTK availability and version at the first point allowed by the workflow. After mandatory identification and preflight checkpoints, and any applicable workflow menu, capture a baseline for each task using the installed version's supported `rtk gain` format before eligible work begins, when available and compatible with task restrictions. Use only telemetry formats, options, and schemas supported by the installed RTK version. Do not assume that unsupported flags or telemetry fields exist. Normal local RTK tracking operations, including creation or updates of its tracking database outside the checkout, are permitted when compatible with task restrictions. Do not interpret repository preservation requirements alone as a prohibition of normal RTK tracking. Explicit user restrictions on writes remain binding. Do not create a tracking database solely to report savings for a read-only task.
