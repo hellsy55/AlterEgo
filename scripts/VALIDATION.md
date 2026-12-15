@@ -48,19 +48,16 @@ SVN, WoW installation or Codex Cloud host are needed by the tests.
    GitHub Desktop before applying the ZIP. Keep its expected base and deletions
    available for manual review.
 2. Apply the ZIP with the existing external tool. This project does not change it.
-3. Set `$luac51Exe` to the verified absolute Lua 5.1 compiler path and run:
+3. Run the official checks on the applied files:
 
    ```powershell
-   & $pythonExe -B -X utf8 scripts/validate_addon.py --luac $luac51Exe
-   if ($LASTEXITCODE -ne 0) { throw 'Addon validation failed' }
-   $env:ALTEREGO_LUAC51 = $luac51Exe
-   & $pythonExe -B -X utf8 -m unittest discover -s scripts/tests -p 'test_*.py' -v
-   if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
+   & $pythonExe -B -X utf8 scripts/validate_precommit.py --worktree --luac $luac51Exe
+   if ($LASTEXITCODE -ne 0) { throw 'Working tree validation failed' }
    ```
 
-4. Inspect all changed, added and deleted files and the complete diff in GitHub
-   Desktop. Passing validation does not establish the ZIP's provenance or intent.
-5. Decide commit and push manually. No hooks or automatic staging are installed.
+4. Inspect all changed, added and deleted files and the complete diff. Passing
+   validation does not establish the ZIP's provenance or intent.
+5. Stage the intended changes and complete the staged commit checkpoint below.
 6. After a push, open GitHub Actions, select **Validate AlterEgo**, and match its
    full head SHA to the commit you published. Check both jobs and their logs.
    Actions cannot validate an uncommitted local ZIP before your push.
@@ -70,6 +67,37 @@ For Linux, use the resolved Python executable with the same arguments, export
 `ALTEREGO_LUAC51=/usr/bin/luac5.1`. The tests use temporary local Git repositories;
 their fixture commits, merges, remotes and configurations never target the real
 checkout. They do not need external network access. Git must be installed.
+
+## Staged commit checkpoint
+
+Use this procedure on Windows or Linux, including Codex Cloud. Use the resolved
+Python 3.12 executable and an existing Lua 5.1 compiler. On Linux, substitute
+their absolute paths for the PowerShell variables shown below.
+
+1. Stage the intended changes. From a trusted copy of the runner, execute:
+
+   ```powershell
+   & $pythonExe -B -X utf8 scripts/validate_precommit.py --luac $luac51Exe
+   if ($LASTEXITCODE -ne 0) { throw 'Staged validation failed' }
+   ```
+
+2. Require a passing receipt. It identifies HEAD, the staged tree and a
+   fingerprint of the index, branch and merge parents. The runner exports
+   tracked blobs into an isolated directory and runs both CI checks there.
+   A missing dependency, failure, timeout, empty suite or skip blocks approval.
+   The working tree preview produces no receipt.
+3. Present the receipt, staged file list, concise staged stat, complete staged
+   diff and proposed commit message. Obtain explicit approval before committing.
+4. Verify the accepted receipt immediately before committing the existing index:
+
+   ```powershell
+   & $pythonExe -B -X utf8 scripts/validate_precommit.py --verify $approvedReceipt
+   if ($LASTEXITCODE -ne 0) { throw 'Staged approval is stale' }
+   ```
+
+   If verification fails, repeat validation, review and approval. Commit without
+   path arguments or automatic staging. Keep other Git clients from staging
+   while verifying and committing. No Git hook or configuration change is needed.
 
 ## Checks and diagnostics
 
