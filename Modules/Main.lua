@@ -35,7 +35,8 @@ end
 
 local NEBULOUS_VOIDCORE_CURRENCY_ID = 3418
 local nebulousVoidcoreAlertWindow
-local nebulousVoidcoreLastRaidKey
+local nebulousVoidcoreLastEntranceKey
+local SILVERMOON_CITY_MAP_ID = 2393
 
 local function IsNebulousVoidcoreEntranceCheckEnabled()
   return Data.db.global.currencies.nebulousVoidcoreRaidEntranceAlert ~= false
@@ -157,27 +158,39 @@ function Module:ShowNebulousVoidcoreEntranceAlert(currencyInfo)
   window:Raise()
 end
 
-function Module:CheckNebulousVoidcoreRaidEntrance(suppressCurrent)
+local function GetNebulousVoidcoreEntranceKey()
   local inInstance, instanceType = IsInInstance()
-  if not inInstance or instanceType ~= "raid" then
-    nebulousVoidcoreLastRaidKey = nil
+  if inInstance and instanceType == "raid" then
+    local _, _, difficultyID, _, _, _, _, instanceID = GetInstanceInfo()
+    return "raid:" .. tostring(instanceID or 0) .. ":" .. tostring(difficultyID or 0)
+  end
+  if inInstance then return nil end
+
+  local mapID = C_Map.GetBestMapForUnit("player")
+  -- A micro-map can be returned while the player is still in Silvermoon.
+  for _ = 1, 8 do
+    if not mapID or mapID == 0 then break end
+    if mapID == SILVERMOON_CITY_MAP_ID then return "silvermoon" end
+    local mapInfo = C_Map.GetMapInfo(mapID)
+    if not mapInfo or mapInfo.parentMapID == mapID then break end
+    mapID = mapInfo.parentMapID
+  end
+  return nil
+end
+
+function Module:CheckNebulousVoidcoreRaidEntrance(suppressCurrent)
+  local key = GetNebulousVoidcoreEntranceKey()
+  if not key then
+    nebulousVoidcoreLastEntranceKey = nil
     return
   end
-
-  local _, _, difficultyID, _, _, _, _, instanceID = GetInstanceInfo()
-  local key = tostring(instanceID or 0) .. ":" .. tostring(difficultyID or 0)
-  if nebulousVoidcoreLastRaidKey == key then return end
-  nebulousVoidcoreLastRaidKey = key
+  if nebulousVoidcoreLastEntranceKey == key then return end
+  nebulousVoidcoreLastEntranceKey = key
 
   if suppressCurrent or not IsNebulousVoidcoreEntranceCheckEnabled() then return end
 
   C_Timer.After(2, function()
-    local stillInInstance, stillInstanceType = IsInInstance()
-    if not stillInInstance or stillInstanceType ~= "raid" then return end
-
-    local _, _, stillDifficultyID, _, _, _, _, stillInstanceID = GetInstanceInfo()
-    local stillKey = tostring(stillInstanceID or 0) .. ":" .. tostring(stillDifficultyID or 0)
-    if stillKey ~= key then return end
+    if GetNebulousVoidcoreEntranceKey() ~= key then return end
 
     local currencyInfo = GetCurrentNebulousVoidcoreInfo()
     if not currencyInfo then return end
@@ -201,6 +214,12 @@ function Module:OnEnable()
     if not suppressCurrent then
       C_Timer.After(2, function() Module:CheckNebulousVoidcoreRaidEntrance() end)
     end
+  end, true)
+  addon.Libs.LiqUI.Events:RegisterEvent("ZONE_CHANGED_NEW_AREA", function()
+    Module:CheckNebulousVoidcoreRaidEntrance()
+  end, true)
+  addon.Libs.LiqUI.Events:RegisterEvent("ZONE_CHANGED", function()
+    Module:CheckNebulousVoidcoreRaidEntrance()
   end, true)
 end
 
