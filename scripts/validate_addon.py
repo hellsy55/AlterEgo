@@ -11,9 +11,11 @@ from xml.parsers import expat
 
 
 class Validator:
-    def __init__(self, root, luac):
+    def __init__(self, root, luac=None, watched=()):
         self.root = Path(root).resolve()
-        self.luac = str(luac)
+        self.luac = str(luac) if luac is not None else None
+        self.watched = set(watched)
+        self.references = set()
         self.errors = []
         self.visited = set()
         self.active = set()
@@ -56,6 +58,8 @@ class Validator:
             return None
         # Resolve every component by directory listing: Windows exists() alone
         # would silently accept casing that fails on the Linux CI runner.
+        if relative.as_posix() in self.watched:
+            self.references.add((Path(source).relative_to(self.root).as_posix(), relative.as_posix()))
         current = self.root
         try:
             for part in relative.parts:
@@ -107,8 +111,9 @@ class Validator:
         try:
             suffix = path.suffix.lower()
             if suffix == '.lua':
-                self.compile(path)
-                self.lua_count += 1
+                if self.luac is not None:
+                    self.compile(path)
+                    self.lua_count += 1
             elif suffix == '.xml':
                 self.xml(path)
             else:
@@ -139,7 +144,7 @@ class Validator:
         def end(name):
             node = stack.pop()
             code = ''.join(node['text'])
-            if node['inline'] and code.strip():
+            if self.luac is not None and node['inline'] and code.strip():
                 self.compile(path, code, node['line'], node['handler'])
                 self.inline_count += 1
 
@@ -159,11 +164,7 @@ class Validator:
         except (OSError, ValueError, expat.ExpatError) as error:
             self.error(path, getattr(error, 'lineno', parser.CurrentLineNumber), f"Invalid XML: {error}")
 
-    def run(self):
-        if not self.compiler():
-            for error in self.errors:
-                print(error, file=sys.stderr)
-            return 1
+    def load_manifest(self):
         toc = self.root / 'AlterEgo.toc'
         try:
             for line, text in enumerate(toc.read_text(encoding='utf-8-sig').splitlines(), 1):
@@ -178,6 +179,14 @@ class Validator:
         bindings = self.reference(toc, 1, 'Bindings.xml')
         if bindings is not None:
             self.load(bindings)
+
+    def run(self):
+        if not self.compiler():
+            for error in self.errors:
+                print(error, file=sys.stderr)
+            return 1
+        self.load_manifest()
+        toc = self.root / 'AlterEgo.toc'
         # Also check new first-party runtime Lua files before they are added
         # to the TOC. Debug annotations and unloaded vendor examples are not runtime.
         owned = list(self.root.glob('*.lua'))
@@ -201,6 +210,22 @@ class Validator:
             print(error, file=sys.stderr)
         print(f"Validated {self.lua_count} Lua files and {self.inline_count} XML Lua chunks; {len(self.errors)} error(s).")
         return int(bool(self.errors))
+
+
+def check_distribution_structure(root, watched):
+    validator = Validator(root, watched=watched)
+    for name in ('Libs', 'Modules', 'Data', 'Media'):
+        if not (root / name).is_dir():
+            raise ValueError(f"Missing required distribution directory: {name}")
+    toc = root / 'AlterEgo.toc'
+    if toc.is_file() and re.search(r"@(?:end-)?debug@|@project-version@|Debug[\\/]",
+                                   toc.read_text(encoding='utf-8-sig'), re.I):
+        raise ValueError("Packaged TOC still contains development-only references")
+    if validator.reference(toc, 1, toc.name) is not None:
+        validator.load_manifest()
+    if validator.errors:
+        raise ValueError("\n".join(validator.errors))
+    return sorted(validator.references)
 
 
 def main(argv=None):

@@ -42,3 +42,10 @@ After the gates, merge `upstream/main` only if it is not already an ancestor of 
 After the developed branch, stop before advancing `main` if it was already ahead of `origin/main` at preflight; review that unpublished history and obtain explicit publication approval. Otherwise checkout `main` only if it needs a fast-forward. Fast-forward from `origin/main` if needed, then from `upstream/main` if needed. Stop if either step cannot fast-forward. Push an upstream fast-forward to `main` after verifying its ancestry. Return to `new-features` after any `main` checkout. Do not checkout `main` at all when it is already current.
 
 Keep user-visible progress compact, for example `[1/3] Preflight — clean`, `[2/3] Sync — new-features +2; main +2`, `[3/3] Install — awaiting choice`. Give errors, conflicts, and pending decisions promptly. Suppress raw fetch progress, checkout chatter, repeated `Already up to date`, internal hashes, and routine file lists. Do not claim a branch is current unless its comparisons succeeded.
+
+## Distribution checkpoints
+
+Apply [distribution integrity](../../../references/distribution-integrity.md) before
+advancing `new-features`, again on the exact candidate, and before publication.
+Run the baseline gate on no-ops before completion. Apply the upstream removal audit
+and reconcile its results even when Git finds no textual conflict.

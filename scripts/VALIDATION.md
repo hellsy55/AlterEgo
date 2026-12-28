@@ -181,3 +181,6 @@ window creation and layout, combat restrictions, taint, secret values, real even
 payloads/timing, API changes, asynchronous item data and Sync between accounts.
 `wowlua-ls` is not a dependency; evaluate a pinned version and its actual baseline
 diagnostics separately before considering required static checks.
+
+The runner also validates the load references in the prepared distribution
+from the staged Git archive. See the [distribution checkpoints](../.agents/references/distribution-integrity.md).

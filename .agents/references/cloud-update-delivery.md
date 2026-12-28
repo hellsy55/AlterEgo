@@ -57,3 +57,6 @@ Report in Portuguese for the `new-features` target, following the update skill's
 - Confirmation that the ZIP, when generated, contains the complete final installable distribution and that no files were installed into the WoW folder.
 
 Keep this delivery report separate from the functional English summary and retain all reporting required by the normal workflow.
+
+Before building or publishing the archive, apply the [distribution and ZIP
+checkpoints](distribution-integrity.md) to the frozen baseline and candidate.

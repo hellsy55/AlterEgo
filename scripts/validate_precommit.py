@@ -10,6 +10,8 @@ import subprocess
 import sys
 import tempfile
 
+from distribution_integrity import validate_distribution
+
 
 def export_tree(git, tree, destination):
     # Read blobs directly so checkout filters and archive attributes cannot
@@ -34,7 +36,7 @@ def export_tree(git, tree, destination):
             path.chmod(0o755)
 
 
-def run_validators(root, args, environment):
+def run_validators(root, args, environment, archive=None):
     if sys.version_info[:2] != (3, 12):
         raise ValueError("AlterEgo validation requires Python 3.12")
     compiler = args.luac or environment.get("ALTEREGO_LUAC51")
@@ -59,6 +61,9 @@ def run_validators(root, args, environment):
         not result.stdout.splitlines() or result.stdout.splitlines()[-1] != "OK"
     ):
         raise ValueError("test suite did not complete with a nonzero count and no skips")
+
+    validate_distribution(root, archive=archive)
+    print('Prepared distribution references passed.', flush=True)
 
 
 def validate(root, args):
@@ -121,7 +126,7 @@ def validate(root, args):
             target = temporary / "checkout"
             target.mkdir()
             export_tree(git, tree.decode(), target)
-            run_validators(target, args, environment)
+            run_validators(target, args, environment, git('archive', '--format=zip', tree.decode()))
         if checkpoint() != before:
             raise ValueError("HEAD, merge parents or index changed during validation")
     status = "verified" if args.verify else "passed"

@@ -16,3 +16,8 @@ Use for an upstream PR URL accompanied by a request to implement, apply, port, o
 6. Only after the final commit/push is complete and verified at `origin/new-features`, compare the immutable baseline with the final committed state. If no net functional installable changes remain, do not offer an incremental ZIP. Otherwise ask in Portuguese: "Deseja que eu gere também um ZIP incremental pronto para instalar?" If the user declines, finish normally; only acceptance authorizes the optional delivery. Only after acceptance, read [PR incremental delivery](../../references/pr-incremental-delivery.md) in full before generating or validating any optional artifact, on both Local and Cloud. If this required reference is missing or unreadable, stop optional delivery, report it as pending, and preserve the completed main workflow. Do not install or perform another commit/push for artifact delivery.
 
 Report the verified PR outcome in Portuguese. If a required choice remains, report the task as pending.
+
+## Distribution checkpoints
+
+Follow [distribution integrity](../../references/distribution-integrity.md) before
+applying an approved PR, on the exact candidate, and before publication or ZIP delivery.

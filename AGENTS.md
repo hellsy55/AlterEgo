@@ -82,3 +82,9 @@ corrected ZIP with the revised summary and fresh verification evidence.
 - Append a compact `Token Savings` section in Portuguese to the final report for every repository workflow, including updates, PR implementation, library checks, dependency updates, library maintenance, temporary testing, maintenance, and no-ops. Distinguish zero optimized invocations, measured zero savings, unavailable metrics, and unavailable RTK. If metrics are unreliable, report `Token savings: unavailable` and the reason.
 - When attributable, report the command count, filtered reads with and without reduction, passthrough, and estimated terminal-output tokens before and after filtering, absolute savings, and reduction percentage with their baseline and scope. RTK estimates concern terminal output. Report any available actual task usage separately from those estimates and from billed usage. Other optimizations may be noted qualitatively without invented savings. Claim an exact unoptimized comparison only when an equivalent baseline was measured.
 - Avoid redundant commands, unoptimized reruns, tooling installs, workflow changes, and expensive measurements for reporting alone. Never prioritize savings or telemetry over correctness, mandatory validation, repository or artifact integrity, approvals, or delivery. Do not let metric collection delay or block development, testing, approval checkpoints, ZIP delivery, or Google Drive delivery. Keep reporting concise.
+
+## Distribution integrity
+
+Apply the [distribution checkpoints](.agents/references/distribution-integrity.md)
+for updates, PRs, publication and ZIP delivery on `new-features`. The staged
+validation runner includes the prepared distribution gate.

@@ -10,3 +10,6 @@ This workflow owns its optional delivery independently; do not load or depend on
 - Drive is only an additional post-generation delivery channel. If the plugin, upload, or readback fails or metadata does not match, preserve Codex delivery and report the actual error or failed verification separately from the completed main workflow. Never roll back, invalidate, or redo a successful commit/push, and never report false Drive success.
 
 Report the verified PR outcome in Portuguese. When an installer ZIP exists, compactly report its filename, file count, local byte size, local SHA-256 when available, manual deletions or none, `Google Drive: OK` or the actual error, and the link/ID returned by Drive when available. If a required choice remains, report the task as pending.
+
+Apply the [distribution and ZIP checkpoints](distribution-integrity.md) before
+delivering any incremental payload.
