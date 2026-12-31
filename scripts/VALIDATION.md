@@ -88,6 +88,12 @@ their absolute paths for the PowerShell variables shown below.
    The working tree preview produces no receipt.
 3. Present the receipt, staged file list, concise staged stat, complete staged
    diff and proposed commit message. Obtain explicit approval before committing.
+   After the receipt is issued, use native Git with `git --no-optional-locks`
+   for read-only inspections. Reuse the validated tree from the receipt when
+   only its identity is needed. Avoid redundant `git add`, `git write-tree`
+   and index refreshes. Any change to the index, base, branch or merge parents
+   still requires fresh validation, review and approval.
+
 4. Verify the accepted receipt immediately before committing the existing index:
 
    ```powershell

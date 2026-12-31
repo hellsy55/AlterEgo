@@ -1,7 +1,10 @@
 # Commit summary checkpoint
 
-Use a single concise English imperative subject in the format required by
-AGENTS.md. Keep release versions in the subject where relevant. Put upstream
+Use one concise English imperative subject covering every distinct change.
+Write `Module (type): change` with a space before the opening parenthesis.
+Group changes of the same module and type with `; `. Keep different types
+for one module adjacent, separate module/type groups with `. `, and omit
+the final period. Common types include `fix`, `feature`, `docs`, and `chore`. Keep release versions in the subject where relevant. Put upstream
 PR numbers, links and commit identifiers in the review report. Bodies and
 trailers are prohibited.
 
